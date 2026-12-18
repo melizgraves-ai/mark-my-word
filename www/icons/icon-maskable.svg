@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="22%" r="70%">
+      <stop offset="0%" stop-color="#7A2820"/>
+      <stop offset="100%" stop-color="#3D1216"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCF5E1"/>
+      <stop offset="100%" stop-color="#E6D7B0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full bleed background for adaptive icon cropping -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Ribbon scaled inside the safe zone (~80%) -->
+  <path d="M196 120 L316 120 L316 388 L256 346 L196 388 Z"
+        fill="#1A0608" opacity="0.4"
+        transform="translate(4 8)"/>
+
+  <path d="M196 120 L316 120 L316 388 L256 346 L196 388 Z"
+        fill="url(#ribbon)"/>
+
+  <line x1="222" y1="318" x2="290" y2="318"
+        stroke="#9C3E3D" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+</svg>

@@ -1,0 +1,17 @@
+{
+  "name": "Mark My Word",
+  "short_name": "MarkMyWord",
+  "description": "A quiet place for reading, reflecting, and praying.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFE5CB",
+  "theme_color": "#5A1E1A",
+  "categories": ["lifestyle", "books"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }
+  ]
+}

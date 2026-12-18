@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seed Demo Data — Mark My Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Outfit:wght@400;500;600&family=Josefin+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: #EFE5CB;
+    color: #2A1810;
+    max-width: 640px;
+    margin: 2.5rem auto;
+    padding: 1.5rem;
+    line-height: 1.6;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 2rem;
+    letter-spacing: -0.025em;
+    color: #5A1E1A;
+    margin-bottom: 0.5rem;
+  }
+  p { margin-bottom: 0.85rem; color: #4A3225; }
+  .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  button {
+    background: #5A1E1A;
+    color: #FBF4DF;
+    border: 0;
+    padding: 0.7rem 1.4rem;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px -4px rgba(20, 8, 4, 0.4);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(20, 8, 4, 0.5); }
+  button.secondary { background: transparent; color: #5A1E1A; border: 1px solid #5A1E1A; box-shadow: none; }
+  .ok { color: #5A6D40; margin-top: 1rem; font-weight: 500; }
+  .err { color: #9C3E3D; margin-top: 1rem; }
+  code { background: #FBF4DF; padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+  a { color: #5A1E1A; font-weight: 500; }
+  .what {
+    background: #F6EFD9;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 0.92rem;
+  }
+  .what ul { margin: 0.5rem 0 0 1.25rem; }
+  .what li { margin-bottom: 0.25rem; }
+</style>
+</head>
+<body>
+<h1>Seed demo data</h1>
+<p>One tap fills the app with realistic activity from January 1, 2026 through today so you can see the calendar, the badges, the themes, and the AI features with actual data in them.</p>
+
+<div class="what">
+  <strong>What gets seeded:</strong>
+  <ul>
+    <li>~75 reading sessions across January through May (about 3 days a week, with one 10-day streak)</li>
+    <li>Completed books: Ruth, 1 John, Jonah (badges fire for "first book" and "read a book twice")</li>
+    <li>Partial books: Matthew, Mark, Psalms, Romans, Genesis</li>
+    <li>14 journal entries with moods + tags (peace, gratitude, surrender, courage, faith)</li>
+    <li>8 random thoughts</li>
+    <li>5 prayers (3 active, 2 answered)</li>
+    <li>2 plans (1 active 70% done, 1 completed)</li>
+    <li>Book tags: a couple of Studying, Memorizing, and Favorite chips</li>
+  </ul>
+</div>
+
+<div class="actions">
+  <button id="seedBtn">Inject demo data</button>
+  <button id="clearBtn" class="secondary">Clear all data</button>
+</div>
+<div id="status"></div>
+<p style="margin-top:2rem"><a href="/">&larr; Back to Mark My Word</a></p>
+
+<script>
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function isoDate(y, m, d, h) {
+  const dt = new Date(y, m - 1, d, h || 8, 0, 0);
+  return dt.toISOString();
+}
+
+document.getElementById('seedBtn').addEventListener('click', () => {
+  try {
+    // ─── READING LOG ───────────────────────────────────────
+    // ~3 days a week, Jan 1 → May 16, 2026.
+    // Mix of books, some full completions, one ~10-day streak in mid-March.
+    const log = [];
+    function add(book, ch, y, m, d, note, auto) {
+      log.push({ book, chapter: ch, date: isoDate(y, m, d, 8 + (ch % 4)), note: note || '', auto: !!auto });
+    }
+
+    // January — getting started, building habit (light)
+    add('John', 1, 2026, 1, 3, 'Starting the new year here.');
+    add('John', 2, 2026, 1, 5);
+    add('John', 3, 2026, 1, 6, 'Verse 16 — never stops hitting.');
+    add('Psalms', 1, 2026, 1, 8);
+    add('Psalms', 23, 2026, 1, 10);
+    add('John', 4, 2026, 1, 12);
+    add('John', 5, 2026, 1, 14);
+    add('John', 6, 2026, 1, 17);
+    add('Proverbs', 3, 2026, 1, 19, 'Trust in the Lord with all thine heart.');
+    add('John', 7, 2026, 1, 21);
+    add('John', 8, 2026, 1, 24);
+    add('John', 9, 2026, 1, 27);
+    add('John', 10, 2026, 1, 29);
+
+    // February — keeps going, starts Ruth
+    add('Ruth', 1, 2026, 2, 2, 'Whither thou goest...');
+    add('Ruth', 2, 2026, 2, 4);
+    add('Ruth', 3, 2026, 2, 6);
+    add('Ruth', 4, 2026, 2, 7, 'Finished Ruth. So good.');
+    add('Romans', 8, 2026, 2, 10, 'All things work together for good.');
+    add('Psalms', 27, 2026, 2, 12);
+    add('1John', 1, 2026, 2, 14);
+    add('1John', 2, 2026, 2, 16);
+    add('1John', 3, 2026, 2, 19);
+    add('1John', 4, 2026, 2, 21);
+    add('1John', 5, 2026, 2, 23, 'Done with 1 John.');
+    add('Matthew', 5, 2026, 2, 26, 'The Beatitudes felt so personal today.');
+
+    // March — the streak (10 days in a row mid-month)
+    add('Matthew', 6, 2026, 3, 2);
+    add('Matthew', 7, 2026, 3, 4);
+    add('Psalms', 46, 2026, 3, 6, 'Be still, and know.');
+    add('Mark', 1, 2026, 3, 9, true);
+    // Streak: March 11-20
+    add('Mark', 2, 2026, 3, 11, '', true);
+    add('Mark', 3, 2026, 3, 12, '', true);
+    add('Mark', 4, 2026, 3, 13, '', true);
+    add('Mark', 5, 2026, 3, 14, '', true);
+    add('Mark', 6, 2026, 3, 15, '', true);
+    add('Mark', 7, 2026, 3, 16, '', true);
+    add('Mark', 8, 2026, 3, 17, '', true);
+    add('Mark', 9, 2026, 3, 18, '', true);
+    add('Mark', 10, 2026, 3, 19, '', true);
+    add('Mark', 11, 2026, 3, 20, 'Ten days in. Feels like a rhythm.', true);
+    // Cool-down
+    add('Mark', 12, 2026, 3, 24);
+    add('Mark', 13, 2026, 3, 27);
+    add('Mark', 14, 2026, 3, 30);
+
+    // April — Jonah + re-read of Ruth
+    add('Mark', 15, 2026, 4, 2);
+    add('Mark', 16, 2026, 4, 3, 'Finished Mark.');
+    add('Jonah', 1, 2026, 4, 6);
+    add('Jonah', 2, 2026, 4, 7);
+    add('Jonah', 3, 2026, 4, 8);
+    add('Jonah', 4, 2026, 4, 9, 'Finished Jonah. The plant.');
+    add('Psalms', 51, 2026, 4, 13);
+    add('Psalms', 91, 2026, 4, 15);
+    add('Psalms', 100, 2026, 4, 17);
+    // Re-read Ruth
+    add('Ruth', 1, 2026, 4, 20, 'Round two.');
+    add('Ruth', 2, 2026, 4, 22);
+    add('Ruth', 3, 2026, 4, 24);
+    add('Ruth', 4, 2026, 4, 25, 'Finished Ruth a second time.');
+    add('Romans', 1, 2026, 4, 28);
+    add('Romans', 2, 2026, 4, 30);
+
+    // May — Genesis + ongoing
+    add('Romans', 3, 2026, 5, 2);
+    add('Romans', 4, 2026, 5, 4);
+    add('Romans', 5, 2026, 5, 6);
+    add('Genesis', 1, 2026, 5, 8, 'Going back to the start.');
+    add('Genesis', 2, 2026, 5, 9);
+    add('Genesis', 3, 2026, 5, 11);
+    add('Psalms', 119, 2026, 5, 13);
+    add('Genesis', 4, 2026, 5, 14);
+    add('Genesis', 5, 2026, 5, 15);
+    add('Genesis', 6, 2026, 5, 16, 'Today');
+
+    // ─── JOURNAL ENTRIES ──────────────────────────────────
+    const journal = [
+      { id: uid(), ref: 'John 3', date: isoDate(2026, 1, 6, 9), mood: 'grateful', tags: ['faith','grace'],
+        text: 'God so loved... still trying to wrap my head around what that actually costs.' },
+      { id: uid(), ref: 'Psalm 23', date: isoDate(2026, 1, 10, 10), mood: 'peaceful', tags: ['peace','trust'],
+        text: 'Still waters. I keep needing to come back here.' },
+      { id: uid(), ref: 'Proverbs 3', date: isoDate(2026, 1, 19, 8), mood: 'reflective', tags: ['trust','wisdom'],
+        text: 'Lean not on your own understanding. Easier read than lived.' },
+      { id: uid(), ref: 'Ruth 1', date: isoDate(2026, 2, 2, 14), mood: 'inspired', tags: ['loyalty','faith'],
+        text: 'Ruths commitment to Naomi gets me every time.' },
+      { id: uid(), ref: 'Romans 8', date: isoDate(2026, 2, 10, 7), mood: 'hopeful', tags: ['hope','purpose'],
+        text: 'All things work together for good. Holding onto that this week.' },
+      { id: uid(), ref: '1 John 4', date: isoDate(2026, 2, 21, 21), mood: 'tender', tags: ['love','grace'],
+        text: 'Perfect love casts out fear. Naming the fears I want cast out.' },
+      { id: uid(), ref: 'Matthew 5', date: isoDate(2026, 2, 26, 8), mood: 'humbled', tags: ['humility','peace'],
+        text: 'The Beatitudes. Reverse-engineered everything I thought success was.' },
+      { id: uid(), ref: 'Psalm 46', date: isoDate(2026, 3, 6, 19), mood: 'peaceful', tags: ['peace','surrender'],
+        text: 'Be still. I am the worst at this. Trying.' },
+      { id: uid(), ref: 'Mark 6', date: isoDate(2026, 3, 15, 10), mood: 'awe', tags: ['faith','provision'],
+        text: 'Feeding five thousand. Five loaves and two fish. What do I bring?' },
+      { id: uid(), ref: 'Mark 11', date: isoDate(2026, 3, 20, 8), mood: 'reflective', tags: ['faith','prayer'],
+        text: '10 days in. Felt new this morning. Something has shifted.' },
+      { id: uid(), ref: 'Jonah 4', date: isoDate(2026, 4, 9, 11), mood: 'convicted', tags: ['mercy','surrender'],
+        text: 'Jonah angry about the plant. Im angry about smaller things.' },
+      { id: uid(), ref: 'Psalm 91', date: isoDate(2026, 4, 15, 6), mood: 'safe', tags: ['protection','trust'],
+        text: 'Under his wings. A safe place when the day is loud.' },
+      { id: uid(), ref: 'Ruth 4', date: isoDate(2026, 4, 25, 16), mood: 'grateful', tags: ['redemption','faith'],
+        text: 'Boaz as kinsman-redeemer. Reading this again, I see more.' },
+      { id: uid(), ref: 'Genesis 1', date: isoDate(2026, 5, 8, 7), mood: 'awe', tags: ['creation','wonder'],
+        text: 'In the beginning. Coming back to the start to remember the why.' }
+    ];
+
+    // ─── RANDOM THOUGHTS ──────────────────────────────────
+    const thoughts = [
+      { id: uid(), text: 'Why do I always feel closest to God when things go wrong?', reference: '', timestamp: isoDate(2026, 1, 14, 22) },
+      { id: uid(), text: 'Theres a difference between knowing about Jesus and knowing Jesus.', reference: '', timestamp: isoDate(2026, 2, 5, 8) },
+      { id: uid(), text: 'What would it look like to live the Sermon on the Mount for real?', reference: 'Matthew 5', timestamp: isoDate(2026, 2, 27, 9) },
+      { id: uid(), text: 'Stillness isnt the absence of noise. Its the choice underneath.', reference: 'Psalm 46:10', timestamp: isoDate(2026, 3, 7, 11) },
+      { id: uid(), text: 'Mark moves fast. Everything immediately.', reference: 'Mark', timestamp: isoDate(2026, 3, 16, 12) },
+      { id: uid(), text: 'I keep finding myself in Ruth. Loyalty as a posture.', reference: 'Ruth', timestamp: isoDate(2026, 4, 23, 19) },
+      { id: uid(), text: 'God created. Then rested. We skip the rest part.', reference: 'Genesis 2', timestamp: isoDate(2026, 5, 9, 10) },
+      { id: uid(), text: 'Maybe joy is just trust with the lights on.', reference: '', timestamp: isoDate(2026, 5, 14, 21) }
+    ];
+
+    // ─── PRAYERS ──────────────────────────────────────────
+    const prayers = [
+      { id: uid(), title: 'My moms healing', description: 'Continued recovery after the surgery in February.', category: 'Family', status: 'Ongoing', created: isoDate(2026, 2, 8, 7), answered: '' },
+      { id: uid(), title: 'Clarity on the next step', description: 'Wisdom about the work transition.', category: 'Direction', status: 'Active', created: isoDate(2026, 3, 1, 7), answered: '' },
+      { id: uid(), title: 'Friend going through a hard season', description: 'Pray for hope and steady support.', category: 'Friends', status: 'Active', created: isoDate(2026, 3, 22, 21), answered: '' },
+      { id: uid(), title: 'Job interview answered', description: 'God provided. Different door than I expected.', category: 'Provision', status: 'Answered', created: isoDate(2026, 1, 28, 9), answered: isoDate(2026, 2, 18, 16) },
+      { id: uid(), title: 'Patience with my kid', description: 'Asked God for patience. Found it on a hard morning.', category: 'Family', status: 'Answered', created: isoDate(2026, 2, 11, 7), answered: isoDate(2026, 3, 5, 8) }
+    ];
+
+    // ─── PLANS ────────────────────────────────────────────
+    const plans = [
+      {
+        id: uid(),
+        type: 'reading',
+        title: 'Mark in 30 days',
+        description: 'One chapter a day through the Gospel of Mark to feel the pace.',
+        status: 'completed',
+        accountability: 'med',
+        startDate: '2026-03-01',
+        endDate: '2026-04-03',
+        createdDate: isoDate(2026, 3, 1, 7),
+        books: ['Mark'],
+        schedule: []
+      },
+      {
+        id: uid(),
+        type: 'study',
+        title: 'Genesis: foundations',
+        description: 'A 12-week deep dive through the first book.',
+        status: 'active',
+        accountability: 'med',
+        startDate: '2026-05-01',
+        endDate: '2026-07-25',
+        createdDate: isoDate(2026, 5, 1, 7),
+        topic: 'Origins, creation, and covenant',
+        lessons: [
+          { passage: 'Genesis 1', question: 'What does it tell you that God speaks creation into being?', done: true },
+          { passage: 'Genesis 2', question: 'What does the seventh day reveal about Gods rhythm?', done: true },
+          { passage: 'Genesis 3', question: 'What is the deepest break introduced here?', done: true },
+          { passage: 'Genesis 4', question: 'Cain and Abel. What was God asking of Cain?', done: true },
+          { passage: 'Genesis 5', question: 'A genealogy of mortality. What grabs you?', done: true },
+          { passage: 'Genesis 6', question: 'Noah finds favor. What does "favor" mean here?', done: true },
+          { passage: 'Genesis 7', question: 'The flood begins. What is being un-made?', done: false },
+          { passage: 'Genesis 8', question: 'The waters recede. What does the dove signal?', done: false }
+        ]
+      }
+    ];
+
+    // ─── BOOK TAGS ────────────────────────────────────────
+    const bookTags = {
+      Psalms:    ['favorite', 'studying'],
+      Romans:    ['studying'],
+      '1John':   ['memorizing'],
+      Ruth:      ['favorite'],
+      Genesis:   ['studying'],
+      John:      ['favorite']
+    };
+
+    // ─── SETTINGS ─────────────────────────────────────────
+    const settings = { showAI: true };
+
+    // Detect active profile so seed lands in the namespace the app is actually reading
+    let activeUser = '';
+    try { activeUser = JSON.parse(localStorage.getItem('bt_meta_active')) || ''; } catch (e) {}
+    const prefix = activeUser ? `bt_u_${activeUser}_` : 'bt_';
+    const labelNamespace = activeUser ? `signed-in profile (${activeUser})` : 'guest mode';
+    const set = (key, val) => localStorage.setItem(prefix + key, JSON.stringify(val));
+
+    // Persist everything
+    set('reading_log',     log);
+    set('journal',         journal);
+    set('random_thoughts', thoughts);
+    set('prayers',         prayers);
+    set('plans',           plans);
+    set('book_tags',       bookTags);
+    set('book_tags_migrated', true);
+    set('settings',        settings);
+    set('has_visited',     true);
+    set('reading_mode',    true);
+    set('reading_mode_prompted', true);
+    set('badge_shared',    true); // pretend they tapped Share
+    set('ai_consent',      true); // skip the AI heads-up on demo data
+
+    document.getElementById('status').innerHTML =
+      '<div class="ok">Done. Seeded ' + log.length + ' reading sessions, ' + journal.length + ' journal entries, ' + thoughts.length + ' thoughts, ' + prayers.length + ' prayers, and ' + plans.length + ' plans into ' + labelNamespace + '.</div>' +
+      '<div style="margin-top:0.5rem"><a href="/">Open Mark My Word &raquo;</a></div>';
+  } catch (e) {
+    document.getElementById('status').innerHTML = '<div class="err">Error: ' + e.message + '</div>';
+  }
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  let activeUser = '';
+  try { activeUser = JSON.parse(localStorage.getItem('bt_meta_active')) || ''; } catch (e) {}
+  const prefix = activeUser ? `bt_u_${activeUser}_` : 'bt_';
+  const labelNamespace = activeUser ? `signed-in profile (${activeUser})` : 'guest mode';
+  if (!confirm('Clear ALL Mark My Word data in ' + labelNamespace + '?')) return;
+  const keys = ['reading_log','book_status','book_tags','book_tags_migrated','verse_notes','journal','random_thoughts','prayers','settings','has_visited','theme','read_marks','plans','cal_reminders','reflect_freq','bible_version','reading_mode','reading_mode_prompted','badge_shared','ai_consent','track_subtab','reflect_lookback_view','reflect_lookback_anchor','reading_font'];
+  keys.forEach(k => localStorage.removeItem(prefix + k));
+  sessionStorage.removeItem('bt_session_id');
+  document.getElementById('status').innerHTML = '<div class="ok">Cleared ' + labelNamespace + '.</div>';
+});
+</script>
+</body>
+</html>

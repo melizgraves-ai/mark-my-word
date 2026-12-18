@@ -1,0 +1,12 @@
+{
+  "appId": "com.marygoesglobal.markmyword",
+  "appName": "Mark My Word",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

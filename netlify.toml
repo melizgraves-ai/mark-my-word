@@ -1,0 +1,11 @@
+[build]
+  publish = "www"
+  functions = "netlify/functions"
+
+[dev]
+  publish = "www"
+
+# Pings Supabase once a day so the free-tier project never auto-pauses
+# (a paused project silently breaks magic-link login).
+[functions."keep-supabase-alive"]
+  schedule = "@daily"

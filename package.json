@@ -1,0 +1,21 @@
+{
+  "name": "mark-my-word",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mark My Word — Bible reading tracker with AI reflection prompts",
+  "scripts": {
+    "dev": "netlify dev --port 8888 --offline",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "cap:run:android": "npx cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "sharp": "^0.34.5"
+  }
+}

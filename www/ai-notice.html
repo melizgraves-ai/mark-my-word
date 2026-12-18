@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Notice &mdash; Mark My Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Outfit:wght@300;400;500;600&family=Josefin+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: #EFE5CB;
+    color: #2A1810;
+    line-height: 1.65;
+    padding: 2.5rem 1.5rem 4rem;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 2rem;
+    letter-spacing: -0.025em;
+    color: #5A1E1A;
+    margin-bottom: 0.4rem;
+  }
+  .meta {
+    font-family: 'Josefin Sans', sans-serif;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #7B6750;
+    margin-bottom: 2rem;
+  }
+  h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 1.3rem;
+    letter-spacing: -0.015em;
+    color: #5A1E1A;
+    margin: 2rem 0 0.6rem;
+  }
+  p { margin-bottom: 0.85rem; }
+  ul { margin: 0.5rem 0 1rem 1.4rem; }
+  li { margin-bottom: 0.3rem; }
+  a { color: #5A1E1A; }
+  .callout {
+    background: #D8DEC6;
+    border-radius: 16px;
+    padding: 1.25rem 1.4rem;
+    margin: 1.5rem 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    font-style: italic;
+  }
+  .back { font-size: 0.85rem; }
+</style>
+</head>
+<body>
+  <a href="/" class="back">&larr; Back to Mark My Word</a>
+  <h1>About the AI in this app</h1>
+  <div class="meta">Last updated: May 2026</div>
+
+  <div class="callout">
+    The AI in Mark My Word is a study companion, not a teacher. Scripture is the authority. The AI is a tool to help you ask better questions of it.
+  </div>
+
+  <h2>What the AI actually does</h2>
+  <p>When you tap "Generate with AI" on the Reflect tab, the app uses Anthropic's Claude (a large language model) to produce three reflection prompts based on what you've been reading and journaling. The prompts are starting points for your own thinking and prayer, nothing more.</p>
+
+  <h2>What we send to Claude</h2>
+  <p>To make the prompts feel personal rather than generic, the app sends Claude a short summary of:</p>
+  <ul>
+    <li>The last five chapters you marked as read.</li>
+    <li>The first 100 characters or so of your three most recent journal entries, plus the moods and tags you set.</li>
+    <li>The first 80 characters of up to five recent random thoughts.</li>
+    <li>The top five journal tags you've been returning to.</li>
+    <li>The titles, types, and progress of your active plans.</li>
+  </ul>
+  <p>We do not send your email, account ID, name, IP address, or anything that identifies you personally. The request is sent from our server to Anthropic's API on your behalf so that your raw API key is never exposed in your browser.</p>
+
+  <h2>Anthropic's role and data use</h2>
+  <p>Anthropic is the AI provider. We use their Claude Haiku model via their commercial API.</p>
+  <ul>
+    <li>Anthropic states they <strong>do not use commercial API inputs or outputs to train their models</strong>. See their <a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">commercial terms</a>.</li>
+    <li>Anthropic retains API inputs and outputs for a limited period for trust and safety review per their policy, then deletes them.</li>
+    <li>Their <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a> covers what they do with API data.</li>
+  </ul>
+
+  <h2>What the AI is not</h2>
+  <ul>
+    <li><strong>Not theology.</strong> AI output can be wrong, biased, or theologically off. Test everything against Scripture and the counsel of people you trust.</li>
+    <li><strong>Not a pastor.</strong> If something heavy is on your heart, talk to a real person you trust, not the app.</li>
+    <li><strong>Not a commentary.</strong> The AI does not interpret hard passages for you. It writes reflection prompts, not exegesis.</li>
+    <li><strong>Not a replacement for your own study.</strong> The point of the prompts is to push your own thinking forward, not to substitute for it.</li>
+  </ul>
+
+  <h2>Known limitations</h2>
+  <p>Large language models can be wrong, miss context, or echo biases present in their training data. They can produce confident-sounding text that is inaccurate. Treat every AI prompt as a suggestion to engage with, not a fact to accept.</p>
+
+  <h2>Rate limits</h2>
+  <p>Each profile can generate up to 10 AI reflections per day. This keeps the app affordable to run and discourages using the AI as a substitute for your own time in the Word. If you hit the limit, the templated prompts (which use only your own data on-device) keep working.</p>
+
+  <h2>Turning the AI off</h2>
+  <p>Open Settings and uncheck "Show AI reflection prompts." The "Generate with AI" button disappears immediately. The Reflect tab continues to work using your own data through the templated prompts on-device.</p>
+
+  <h2>Consent</h2>
+  <p>The first time you tap "Generate with AI," the app shows a one-time confirmation summarizing what gets sent to Anthropic. You can revoke that consent at any time by turning off AI prompts in Settings.</p>
+
+  <h2>Provider</h2>
+  <p>The AI provider is <a href="https://www.anthropic.com/" target="_blank" rel="noopener">Anthropic</a>, model: Claude Haiku 4.5.</p>
+
+  <h2>Questions</h2>
+  <p>MaryGoesGlobal LLC &bull; Attn: Mary Graves &bull; <a href="mailto:mary@marybehindthesystems.com">mary@marybehindthesystems.com</a></p>
+</body>
+</html>
