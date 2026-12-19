@@ -3,7 +3,7 @@
 Changes that are done and tested on localhost but **not yet pushed to production**.
 Mary is batching these with future changes before deploying.
 
-**Nothing pending right now. Everything below is live as of 2026-12-18.**
+**Nothing pending right now. Everything below is live as of 2026-12-19.**
 
 **When ready, deploy with:**
 ```
@@ -12,6 +12,14 @@ netlify deploy --prod --dir=www --functions=netlify/functions
 (from `Personal/bible-tracker-deploy/`)
 
 ---
+
+## Deployed 2026-12-19: animated app tour
+
+- Nine-step animated tour, one step per section (Home, Read, Track, Plans, Notes, Pray, Reflect, account sync).
+- Opens for new users after Begin. Also from the ? button, Profile ("Take the app tour") and Settings.
+- First step shows the hamburger menu and drawer (Mary prefers hamburger, not tabs across).
+- Respects reduced motion. Works in light and dark mode.
+- Service worker cache bumped to mmw-v4. Backups: index.backup-before-tour.html, service-worker.backup-before-tour.js (project root, not published).
 
 ## Deployed 2026-12-18: sync merges edits from devices open at the same time
 

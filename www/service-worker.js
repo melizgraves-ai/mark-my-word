@@ -2,7 +2,7 @@
 // Cache-first for the app shell + Bible JSON (offline reading).
 // Network-first for the AI proxy so users always get fresh responses.
 
-const CACHE = 'mmw-v3';
+const CACHE = 'mmw-v4';
 const APP_SHELL = [
   '/',
   '/index.html',

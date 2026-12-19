@@ -2594,6 +2594,245 @@ select { cursor: pointer; }
   body.is-searching .app-header h1 { display: none; }
   body.is-searching .hamburger-btn { display: none; }
 }
+
+/* ═══════════════════════════════════════════════
+   Animated app tour (new users, ? button, Profile, Settings)
+   Each step has a small looping scene. Animations only run on the
+   step on screen, and the base styles are the finished picture,
+   so reduced-motion users still see what each feature looks like.
+   ═══════════════════════════════════════════════ */
+.tour-overlay { z-index: 320; }
+.tour-panel { max-width: 440px; max-height: 92vh; padding: 1.15rem 1.25rem 1.1rem; overflow-x: hidden; }
+.tour-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+.tour-progress { flex: 1; display: flex; gap: 4px; }
+.tour-progress span { flex: 1; height: 3px; border-radius: 2px; background: var(--border); position: relative; overflow: hidden; }
+.tour-progress span.done { background: var(--ac); }
+.tour-progress span.on::after { content: ''; position: absolute; inset: 0; background: var(--ac); transform-origin: left; animation: tourFill 0.5s ease forwards; }
+@keyframes tourFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tour-skip { background: none; border: none; cursor: pointer; padding: 0.3rem 0.2rem; color: var(--txt-muted);
+  font-family: var(--font-label); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.tour-skip:hover { color: var(--txt); }
+.tour-viewport { overflow: hidden; margin: 0 -0.25rem; }
+.tour-track { display: flex; transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.tour-slide { flex: 0 0 100%; min-width: 0; padding: 0 0.25rem; }
+.tour-eyebrow { font-family: var(--font-label); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--txt-muted); margin-bottom: 0.3rem; }
+.tour-slide h3 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.02em; color: var(--ac); font-size: 1.3rem; line-height: 1.2; margin-bottom: 0.45rem; outline: none; }
+.tour-slide > p { font-size: 0.88rem; line-height: 1.55; color: var(--txt); }
+.tour-tips { list-style: none; margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.tour-tips li { position: relative; padding-left: 1rem; font-size: 0.8rem; line-height: 1.45; color: var(--txt-muted); }
+.tour-tips li::before { content: ''; position: absolute; left: 0.1rem; top: 0.5em; width: 5px; height: 5px; border-radius: 50%; background: var(--ac-light); }
+.tour-tips strong { color: var(--txt); font-weight: 500; }
+.tour-go { display: inline-block; margin-top: 0.7rem; background: none; border: none; padding: 0; cursor: pointer; color: var(--ac);
+  font-family: var(--font-sans); font-size: 0.8rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.tour-final { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 0.8rem; }
+.tour-final .tour-go { margin-top: 0; }
+.tour-nav { display: flex; gap: 0.5rem; margin-top: 0.9rem; }
+@media (max-height: 760px) { .tour-stage { height: 150px; } .tour-tips li { font-size: 0.76rem; } .tour-slide > p { font-size: 0.84rem; } }
+.tour-nav .btn { flex: 1; }
+.tour-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Stage + shared mockup pieces */
+.tour-stage { position: relative; height: 176px; margin-bottom: 0.85rem; border-radius: 16px; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.tm-card { background: var(--surf-raised); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.tm-line { height: 6px; border-radius: 3px; background: var(--border); margin: 0.35rem 0; }
+.tm-line.w40 { width: 40%; } .tm-line.w50 { width: 50%; } .tm-line.w60 { width: 60%; } .tm-line.w70 { width: 70%; } .tm-line.w85 { width: 85%; }
+.tm-label { font-family: var(--font-label); font-size: 0.55rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--txt-muted); }
+.tm-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.tm-bar i { display: block; height: 100%; width: var(--w); border-radius: 3px; background: var(--ac-light); }
+.tour-slide.active .tm-bar i { animation: tmBar 6s ease-out infinite; }
+@keyframes tmBar { 0% { width: 0; } 40%, 92% { width: var(--w); } 100% { width: 0; } }
+/* Three-way switcher (Notes, Reflect): segment i is lit for a third of a 9s loop */
+.tm-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surf); border: 1px solid var(--border); }
+.tm-seg span { font-family: var(--font-label); font-size: 0.55rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.3rem 0.55rem; border-radius: 999px; color: var(--txt-muted); }
+.tm-seg span:first-child { background: var(--ac); color: var(--surf); }
+.tour-slide.active .tm-seg span { animation: tmSegOn 9s calc(var(--i) * 3s) infinite; }
+@keyframes tmSegOn { 0%, 31% { background: var(--ac); color: var(--surf); } 33%, 100% { background: transparent; color: var(--txt-muted); } }
+.tm-swap { display: grid; }
+.tm-swap > * { grid-area: 1 / 1; opacity: 0; }
+.tm-swap > *:first-child { opacity: 1; }
+.tour-slide.active .tm-swap > * { animation: tmSwap 9s calc(var(--i) * 3s) infinite; }
+@keyframes tmSwap { 0% { opacity: 0; transform: translateY(8px); } 4%, 29% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* 1. Getting around: tap the menu button, the drawer slides in, sections light up */
+.tm-app { width: 86%; height: 84%; padding: 0.75rem; position: relative; overflow: hidden; }
+.tm-appbar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+.tm-logo { font-family: var(--font-serif); color: var(--ac); font-size: 0.9rem; flex: 1; }
+.tm-icons { display: flex; gap: 4px; } .tm-icons i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border); }
+.tm-burger { position: relative; width: 22px; height: 22px; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 4px; }
+.tm-burger i { display: block; height: 1.6px; border-radius: 2px; background: var(--txt); }
+.tm-burger::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: var(--ac-light); opacity: 0; }
+.tm-scrim { position: absolute; inset: 0; background: rgba(20, 8, 10, 0.18); opacity: 1; }
+.tm-drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 54%; padding: 0.55rem 0.45rem; display: flex; flex-direction: column; gap: 1px;
+  background: var(--surf); border-right: 1px solid var(--border); box-shadow: 4px 0 14px rgba(0,0,0,0.12); }
+.tm-drawer-head { font-family: var(--font-label); font-size: 0.5rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--txt-muted); padding: 0 0.4rem 0.3rem; }
+.tm-drawer span { font-size: 0.66rem; line-height: 1.2; padding: 0.1rem 0.4rem; border-radius: 6px; color: var(--txt); }
+.tm-drawer span:first-of-type { background: color-mix(in srgb, var(--ac-light) 30%, transparent); color: var(--ac); font-weight: 600; }
+.tour-slide.active .tm-drawer { animation: tmDrawer 7s ease infinite; }
+.tour-slide.active .tm-scrim { animation: tmScrim 7s ease infinite; }
+.tour-slide.active .tm-burger::after { animation: tmBurgerTap 7s ease-out infinite; }
+.tour-slide.active .tm-drawer span { animation: tmDrawerItem 7s calc(1.3s + var(--i) * 0.65s) infinite; }
+@keyframes tmDrawer { 0%, 9% { transform: translateX(-105%); } 17%, 86% { transform: none; } 94%, 100% { transform: translateX(-105%); } }
+@keyframes tmScrim { 0%, 9% { opacity: 0; } 17%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes tmBurgerTap { 0%, 4% { opacity: 0; transform: scale(0.4); } 7% { opacity: 0.7; transform: scale(1); } 12%, 100% { opacity: 0; transform: scale(1.3); } }
+@keyframes tmDrawerItem {
+  0% { background: transparent; color: var(--txt); font-weight: 400; }
+  1.5%, 8% { background: color-mix(in srgb, var(--ac-light) 30%, transparent); color: var(--ac); font-weight: 600; }
+  10%, 100% { background: transparent; color: var(--txt); font-weight: 400; } }
+.tour-wide-only { display: none; }
+@media (min-width: 641px) { .tour-wide-only { display: list-item; } .tour-phone-only { display: none; } }
+
+/* 2. Home: verse card, streak ticks up, a thought gets typed and saved */
+.tm-home { width: 88%; display: flex; flex-direction: column; gap: 0.55rem; }
+.tm-vc { padding: 0.75rem 0.85rem; border-radius: 12px; color: #FBF4DF; box-shadow: var(--shadow-sm);
+  background: linear-gradient(135deg, #5A1E1A, #8A5A3C); }
+.tm-vc .tm-label { color: rgba(251, 244, 223, 0.75); }
+.tm-vc-text { font-family: var(--font-reading); font-style: italic; font-size: 0.85rem; margin: 0.25rem 0 0.15rem; }
+.tm-vc-ref { font-size: 0.65rem; opacity: 0.8; }
+.tour-slide.active .tm-vc { animation: tmRise 6s ease-out infinite; }
+@keyframes tmRise { 0% { opacity: 0; transform: translateY(8px); } 10%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.tm-home-row { display: flex; gap: 0.5rem; align-items: stretch; }
+.tm-streak { padding: 0.45rem 0.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; }
+.tm-streak-num { height: 1.3rem; overflow: hidden; font-family: var(--font-serif); color: var(--ac); font-size: 1.15rem; line-height: 1.3rem; }
+.tm-streak-num span { display: block; transform: translateY(-100%); }
+.tour-slide.active .tm-streak-num span { animation: tmTick 6s ease-in-out infinite; }
+@keyframes tmTick { 0%, 25% { transform: none; } 32%, 95% { transform: translateY(-100%); } 100% { transform: none; } }
+.tm-capture { flex: 1; padding: 0.5rem 0.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.3rem; min-width: 0; }
+.tm-type { font-size: 0.72rem; color: var(--txt); white-space: nowrap; overflow: hidden; border-right: 1.5px solid transparent; }
+.tour-slide.active .tm-type { animation: tmType 6s steps(26) infinite; }
+@keyframes tmType { 0%, 36% { clip-path: inset(0 100% 0 0); border-color: var(--ac); } 66%, 96% { clip-path: inset(0 0 0 0); border-color: transparent; } 100% { clip-path: inset(0 100% 0 0); } }
+.tm-saved { align-self: flex-end; font-size: 0.6rem; font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--status-green); color: #fff; }
+.tour-slide.active .tm-saved { animation: tmPop 6s ease-out infinite; }
+@keyframes tmPop { 0%, 70% { opacity: 0; transform: scale(0.6); } 75% { opacity: 1; transform: scale(1.12); } 80%, 95% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+
+/* 3. Read: press and hold a verse, pick a color, highlight paints in */
+.tm-read { width: 90%; padding: 0.7rem 0.8rem; position: relative; }
+.tm-read-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+.tm-read-head b { font-family: var(--font-serif); font-weight: 500; color: var(--ac); font-size: 0.9rem; }
+.tm-mark { font-size: 0.58rem; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--ac); color: var(--ac); background: transparent; }
+.tour-slide.active .tm-mark { animation: tmMark 7s infinite; }
+@keyframes tmMark { 0%, 76% { background: transparent; color: var(--ac); } 80%, 96% { background: var(--ac); color: var(--surf); } 100% { background: transparent; color: var(--ac); } }
+.tm-v { font-family: var(--font-reading); font-size: 0.74rem; line-height: 1.5; color: var(--txt); margin: 0.15rem 0; position: relative; }
+.tm-v sup { font-family: var(--font-sans); font-size: 0.55rem; color: var(--txt-muted); margin-right: 0.2rem; }
+.tm-hl { background-image: linear-gradient(rgba(232, 196, 80, 0.55), rgba(232, 196, 80, 0.55)); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 3px; }
+.tour-slide.active .tm-hl { animation: tmPaint 7s ease-in-out infinite; }
+@keyframes tmPaint { 0%, 38% { background-size: 0% 100%; } 52%, 94% { background-size: 100% 100%; } 100% { background-size: 0% 100%; } }
+.tm-pencil { margin-left: 0.25rem; color: var(--ac); font-size: 0.7rem; }
+.tour-slide.active .tm-pencil { animation: tmPencil 7s infinite; }
+@keyframes tmPencil { 0%, 58% { opacity: 0; } 64%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.tm-press { position: absolute; left: 40%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 2px solid var(--ac); opacity: 0; pointer-events: none; }
+.tour-slide.active .tm-press { animation: tmPress 7s ease-out infinite; }
+@keyframes tmPress { 0%, 8% { opacity: 0; transform: scale(0.4); } 12% { opacity: 0.9; transform: scale(0.6); } 24% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; } }
+.tm-pop { position: absolute; left: 4%; bottom: calc(100% + 3px); z-index: 1; display: flex; align-items: center; gap: 5px; padding: 0.35rem 0.5rem;
+  background: var(--surf); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow-md); opacity: 0; }
+.tm-pop i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); }
+.tm-pop i:first-child { box-shadow: 0 0 0 2px var(--surf), 0 0 0 3.5px var(--txt); }
+.tm-pop span { font-size: 0.58rem; color: var(--txt-muted); margin-left: 3px; }
+.tour-slide.active .tm-pop { animation: tmMenu 7s ease-out infinite; }
+@keyframes tmMenu { 0%, 18% { opacity: 0; transform: translateY(6px) scale(0.95); } 23%, 50% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; transform: translateY(-4px); } }
+
+/* 4. Track: calendar fills in, book progress grows */
+.tm-track { width: 90%; display: flex; gap: 0.75rem; align-items: center; }
+.tm-heat { display: grid; grid-template-columns: repeat(7, 13px); gap: 3px; padding: 0.55rem; }
+.tm-heat i { width: 13px; height: 13px; border-radius: 3px; background: var(--border); }
+.tm-heat i.l1 { background: color-mix(in srgb, var(--ac-light) 45%, var(--border)); }
+.tm-heat i.l2 { background: var(--ac-light); }
+.tm-heat i.l3 { background: color-mix(in srgb, var(--ac-light) 70%, var(--ac)); }
+.tour-slide.active .tm-heat i { animation: tmCell 6s calc(var(--i) * 0.05s) infinite; }
+@keyframes tmCell { 0% { opacity: 0.15; transform: scale(0.5); } 10%, 88% { opacity: 1; transform: none; } 100% { opacity: 0.15; transform: scale(0.5); } }
+.tm-track-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.tm-stat { display: flex; align-items: baseline; gap: 0.35rem; }
+.tm-stat b { font-family: var(--font-serif); font-weight: 500; font-size: 1.4rem; color: var(--ac); line-height: 1; }
+.tm-book { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.62rem; color: var(--txt); }
+
+/* 5. Plans: days tick off, progress grows */
+.tm-plan { width: 86%; padding: 0.75rem 0.85rem; }
+.tm-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.15rem; }
+.tm-plan-top b { font-family: var(--font-serif); font-weight: 500; color: var(--ac); font-size: 0.9rem; }
+.tm-ai { font-size: 0.55rem; font-weight: 500; padding: 0.18rem 0.5rem; border-radius: 999px; color: var(--surf);
+  background: linear-gradient(90deg, var(--ac), var(--ac-light), var(--ac)); background-size: 200% 100%; }
+.tour-slide.active .tm-ai { animation: tmShine 3s linear infinite; }
+@keyframes tmShine { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+.tm-plan .tm-label { display: block; margin-bottom: 0.35rem; }
+.tm-checks { list-style: none; margin-top: 0.55rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.tm-checks li { display: flex; align-items: center; gap: 0.45rem; font-size: 0.7rem; color: var(--txt); }
+.tm-checks li i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--ac-light); background: var(--ac-light);
+  display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.6rem; color: #fff; }
+.tm-checks li i::after { content: '\2713'; }
+.tour-slide.active .tm-checks li i { animation: tmCheck 6s calc(0.8s + var(--i) * 0.9s) infinite; }
+@keyframes tmCheck { 0% { background: transparent; color: transparent; transform: scale(1); } 6% { transform: scale(1.25); } 4%, 70% { background: var(--ac-light); color: #fff; } 10% { transform: scale(1); } 76%, 100% { background: transparent; color: transparent; } }
+
+/* 6. Notes: three kinds of writing, one place */
+.tm-notes { width: 88%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.tm-notes .tm-swap { width: 100%; }
+.tm-note { padding: 0.65rem 0.8rem; }
+.tm-note b { font-family: var(--font-serif); font-weight: 500; color: var(--ac); font-size: 0.82rem; }
+.tm-note p { font-size: 0.72rem; line-height: 1.45; color: var(--txt); margin-top: 0.2rem; }
+.tm-note-meta { display: flex; gap: 0.3rem; margin-top: 0.35rem; flex-wrap: wrap; }
+.tm-chip { font-size: 0.55rem; padding: 0.12rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--ac-light) 28%, transparent); color: var(--txt); }
+
+/* 7. Pray: status moves Active, Ongoing, Answered; then the Praise Wall */
+.tm-pray { width: 86%; display: flex; flex-direction: column; gap: 0.5rem; }
+.tm-prayer { padding: 0.7rem 0.8rem; }
+.tm-prayer-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.tm-prayer-top b { font-family: var(--font-serif); font-weight: 500; color: var(--ac); font-size: 0.82rem; }
+.tm-status { display: grid; }
+.tm-status span { grid-area: 1 / 1; font-size: 0.55rem; font-weight: 500; padding: 0.16rem 0.5rem; border-radius: 999px; color: #fff; text-align: center; opacity: 0; }
+.tm-status .s1 { background: var(--ac); }
+.tm-status .s2 { background: var(--status-purple); }
+.tm-status .s3 { background: var(--status-green); opacity: 1; }
+.tour-slide.active .tm-status .s1 { animation: tmS1 8s infinite; }
+.tour-slide.active .tm-status .s2 { animation: tmS2 8s infinite; }
+.tour-slide.active .tm-status .s3 { animation: tmS3 8s infinite; }
+@keyframes tmS1 { 0%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes tmS2 { 0%, 30% { opacity: 0; } 33%, 60% { opacity: 1; } 63%, 100% { opacity: 0; } }
+@keyframes tmS3 { 0%, 60% { opacity: 0; } 63%, 97% { opacity: 1; } 100% { opacity: 0; } }
+.tm-prayed { display: inline-grid; margin-top: 0.35rem; }
+.tm-prayed span { grid-area: 1 / 1; font-size: 0.6rem; padding: 0.2rem 0.55rem; border-radius: 999px; }
+.tm-prayed .p0 { border: 1px solid var(--border); color: var(--txt-muted); opacity: 0; }
+.tm-prayed .p1 { background: color-mix(in srgb, var(--ac-light) 28%, transparent); color: var(--txt); border: 1px solid transparent; }
+.tour-slide.active .tm-prayed .p0 { animation: tmP0 8s infinite; }
+.tour-slide.active .tm-prayed .p1 { animation: tmP1 8s infinite; }
+@keyframes tmP0 { 0%, 14% { opacity: 1; } 17%, 100% { opacity: 0; } }
+@keyframes tmP1 { 0%, 14% { opacity: 0; transform: scale(0.9); } 17% { opacity: 1; transform: scale(1.08); } 20%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.tm-praise { padding: 0.5rem 0.75rem; display: flex; align-items: center; gap: 0.45rem; font-size: 0.7rem; color: var(--txt);
+  border-color: var(--status-green); }
+.tm-praise .tm-label { color: var(--status-green); }
+.tour-slide.active .tm-praise { animation: tmPraise 8s ease-out infinite; }
+@keyframes tmPraise { 0%, 66% { opacity: 0; transform: translateY(12px); } 72%, 96% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* 8. Reflect: daily, weekly, monthly prompts */
+.tm-reflect { width: 88%; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+.tm-reflect .tm-swap { width: 100%; }
+.tm-prompt { padding: 0.75rem 0.85rem; text-align: center; font-family: var(--font-reading); font-style: italic; font-size: 0.8rem; line-height: 1.45; color: var(--txt); }
+.tm-jbtn { font-size: 0.6rem; font-weight: 500; padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--ac); color: var(--surf); }
+.tour-slide.active .tm-jbtn { animation: tmNudge 3s ease-in-out infinite; }
+@keyframes tmNudge { 0%, 60%, 100% { transform: none; } 70% { transform: scale(1.08); } 80% { transform: none; } }
+
+/* 9. Sync: an entry travels phone to cloud to laptop */
+.tm-sync { position: relative; width: 92%; height: 150px; }
+.tm-phone { position: absolute; left: 6%; bottom: 12px; width: 58px; height: 100px; border-radius: 12px; border: 2px solid var(--txt-muted); background: var(--surf-raised); padding: 12px 7px; }
+.tm-laptop { position: absolute; right: 4%; bottom: 12px; width: 124px; }
+.tm-screen { height: 76px; border-radius: 7px 7px 0 0; border: 2px solid var(--txt-muted); border-bottom: none; background: var(--surf-raised); padding: 9px; }
+.tm-base { height: 8px; margin: 0 -10px; border-radius: 0 0 8px 8px; background: var(--txt-muted); }
+.tm-cloud { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 64px; color: var(--ac-light); }
+.tm-entry { font-size: 0.5rem; font-weight: 500; padding: 0.12rem 0.35rem; border-radius: 5px; background: var(--ac); color: var(--surf); display: inline-block; }
+.tm-screen .tm-entry { opacity: 1; }
+.tour-slide.active .tm-screen .tm-entry { animation: tmArrive 6s infinite; }
+@keyframes tmArrive { 0%, 72% { opacity: 0; } 76%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.tm-fly { position: absolute; left: 12%; top: 62%; opacity: 0; }
+.tour-slide.active .tm-fly { animation: tmFly 6s ease-in-out infinite; }
+@keyframes tmFly {
+  0%, 10% { left: 10%; top: 62%; opacity: 0; } 14% { opacity: 1; }
+  38%, 46% { left: 45%; top: 12%; opacity: 1; }
+  70% { left: 74%; top: 50%; opacity: 1; } 74%, 100% { left: 74%; top: 50%; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-track { transition: none; }
+  .tour-stage *, .tour-progress span::after { animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -2720,6 +2959,7 @@ select { cursor: pointer; }
     <h2 id="accountTitle">Your profile</h2>
     <div id="accountBody"></div>
     <hr class="gold-rule">
+    <button class="btn btn-outline" id="accountTour" style="width:100%;margin-bottom:0.5rem">Take the app tour</button>
     <button class="btn btn-muted" id="accountClose" style="width:100%">Close</button>
   </div>
 </div>
@@ -2774,7 +3014,7 @@ select { cursor: pointer; }
     <div style="font-size:0.85rem;color:var(--txt-muted);margin-bottom:1rem">AI reflections are powered by Claude.</div>
     <hr class="gold-rule">
     <div style="display:flex;flex-direction:column;gap:0.5rem">
-      <button class="btn btn-outline" id="settingsHowTo">How to use this app</button>
+      <button class="btn btn-outline" id="settingsHowTo">Take the app tour</button>
       <button class="btn" id="shareAppBtn">Share Mark My Word</button>
       <button class="btn btn-outline" id="exportBtn">Export all data as JSON</button>
       <label class="btn btn-outline" style="text-align:center;cursor:pointer">
@@ -2799,7 +3039,7 @@ select { cursor: pointer; }
 <div class="overlay" id="helpOverlay">
   <div class="overlay-panel" style="max-width:560px">
     <h2>How to use Mark My Word</h2>
-    <p style="font-size:0.85rem;color:var(--txt-muted);margin-bottom:1rem">A quick tour. You can open this any time with the <strong>?</strong> button at the top.</p>
+    <p style="font-size:0.85rem;color:var(--txt-muted);margin-bottom:1rem">The written guide. For the animated tour, tap <strong>?</strong> at the top or open it from your profile or Settings.</p>
 
     <div class="help-section">
       <div class="help-heading">Getting around</div>
@@ -2852,6 +3092,226 @@ select { cursor: pointer; }
 
     <hr class="gold-rule">
     <button class="btn btn-muted" id="helpClose" style="width:100%">Close</button>
+  </div>
+</div>
+
+<!-- Animated app tour -->
+<div class="overlay tour-overlay" id="tourOverlay">
+  <div class="overlay-panel tour-panel" role="dialog" aria-modal="true" aria-label="Tour of Mark My Word">
+    <div class="tour-top">
+      <div class="tour-progress" id="tourProgress" aria-hidden="true"></div>
+      <button class="tour-skip" id="tourSkip">Skip</button>
+    </div>
+    <div class="tour-viewport">
+      <div class="tour-track" id="tourTrack">
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-card tm-app">
+              <div class="tm-appbar"><span class="tm-burger"><i></i><i></i><i></i></span><span class="tm-logo">Mark My Word</span><span class="tm-icons"><i></i><i></i></span></div>
+              <div class="tm-line w85"></div><div class="tm-line w60"></div><div class="tm-line w70"></div>
+              <div class="tm-scrim"></div>
+              <div class="tm-drawer">
+                <div class="tm-drawer-head">Navigation</div>
+                <span style="--i:0">Home</span><span style="--i:1">Read</span><span style="--i:2">Track</span><span style="--i:3">Plans</span><span style="--i:4">Notes</span><span style="--i:5">Pray</span><span style="--i:6">Reflect</span>
+              </div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Welcome</div>
+          <h3 tabindex="-1">Here's your quick tour</h3>
+          <p>Mark My Word has seven spaces. This walks you through what each one does. It takes about a minute.</p>
+          <ul class="tour-tips">
+            <li class="tour-phone-only">Tap the <strong>menu button</strong> (three lines, top left) to switch between them.</li>
+            <li class="tour-wide-only">On a computer, the same seven sit in a row along the top. Click one to jump there.</li>
+            <li>Swipe, or use the buttons below, to move through this tour.</li>
+          </ul>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-home">
+              <div class="tm-vc">
+                <span class="tm-label">Today's verse</span>
+                <div class="tm-vc-text">"Be still, and know that I am God."</div>
+                <div class="tm-vc-ref">Psalm 46:10</div>
+              </div>
+              <div class="tm-home-row">
+                <div class="tm-card tm-streak"><span class="tm-streak-num"><span>3</span><span>4</span></span><span class="tm-label">day streak</span></div>
+                <div class="tm-card tm-capture"><span class="tm-type">Grateful for quiet mornings</span><span class="tm-saved">Saved</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Home</div>
+          <h3 tabindex="-1">Start your day here</h3>
+          <p>Home has today's verse, your reading streak, and a box to catch a thought or prayer before it slips away.</p>
+          <ul class="tour-tips">
+            <li>Tap <strong>Read in context</strong> to open the verse in its chapter.</li>
+            <li>Type in the capture box and tap <strong>Save note</strong>. It lands in Notes under Random Thoughts.</li>
+          </ul>
+          <button class="tour-go" data-tab="home">Open Home</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-card tm-read">
+              <div class="tm-read-head"><b>Psalm 23</b><span class="tm-mark">Mark read</span></div>
+              <div class="tm-v"><sup>1</sup>The LORD is my shepherd; I shall not want.</div>
+              <div class="tm-v"><sup>2</sup><span class="tm-hl">He maketh me to lie down in green pastures</span><span class="tm-pencil">&#9998;</span>
+                <div class="tm-press"></div>
+                <div class="tm-pop"><i style="--c:#E8C450"></i><i style="--c:#9DC183"></i><i style="--c:#8FB3D9"></i><i style="--c:#E7A1B0"></i><i style="--c:#B49AD0"></i><i style="--c:#E8A260"></i><span>Note</span></div>
+              </div>
+              <div class="tm-v"><sup>3</sup>He restoreth my soul...</div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Read</div>
+          <h3 tabindex="-1">Read, highlight, and take notes</h3>
+          <p>Pick a book and chapter, then tap <strong>Load</strong>. Swipe or use the arrows to move between chapters.</p>
+          <ul class="tour-tips">
+            <li><strong>Press and hold a verse</strong> to highlight it, add a note, or copy it.</li>
+            <li>Tap the pencil on a verse to jot a note right there.</li>
+            <li>Tap <strong>Mark read</strong> when you finish so it counts toward your progress.</li>
+          </ul>
+          <button class="tour-go" data-tab="read">Open Read</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-track">
+              <div class="tm-card tm-heat" id="tmHeat"></div>
+              <div class="tm-track-side">
+                <div class="tm-stat"><b>12</b><span class="tm-label">day streak</span></div>
+                <div class="tm-book">Genesis<div class="tm-bar"><i style="--w:80%"></i></div></div>
+                <div class="tm-book">Psalms<div class="tm-bar"><i style="--w:45%"></i></div></div>
+                <div class="tm-book">John<div class="tm-bar"><i style="--w:100%"></i></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Track</div>
+          <h3 tabindex="-1">Watch your reading add up</h3>
+          <p>Every chapter you mark read fills in here: your streak, your calendar, and how far you are through each book.</p>
+          <ul class="tour-tips">
+            <li>Switch between All, Old Testament, and New Testament.</li>
+            <li>Tap a book to see its chapters, tag it, or open it in Read.</li>
+            <li>Read somewhere else? Log the session here by hand.</li>
+          </ul>
+          <button class="tour-go" data-tab="track">Open Track</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-card tm-plan">
+              <div class="tm-plan-top"><b>Psalms in 30 days</b><span class="tm-ai">AI-Assisted</span></div>
+              <span class="tm-label">Day 9 of 30</span>
+              <div class="tm-bar"><i style="--w:30%"></i></div>
+              <ul class="tm-checks">
+                <li style="--i:0"><i></i>Psalms 25-26</li>
+                <li style="--i:1"><i></i>Psalms 27-28</li>
+                <li style="--i:2"><i></i>Psalms 29-30</li>
+              </ul>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Plans</div>
+          <h3 tabindex="-1">Stay on pace with a plan</h3>
+          <p>Build a reading plan yourself, or describe a goal like "Read Psalms in 90 days" and let the AI draft one for you.</p>
+          <ul class="tour-tips">
+            <li>Check off each day as you go.</li>
+            <li>Finished plans move to Completed &amp; Archived. They never disappear.</li>
+          </ul>
+          <button class="tour-go" data-tab="plans">Open Plans</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-notes">
+              <div class="tm-seg"><span style="--i:0">Verse Notes</span><span style="--i:1">Journal</span><span style="--i:2">Thoughts</span></div>
+              <div class="tm-swap">
+                <div class="tm-card tm-note" style="--i:0"><b>Psalm 23:1</b><p>He's the one who provides. I don't have to chase it.</p></div>
+                <div class="tm-card tm-note" style="--i:1"><b>Tuesday morning</b><p>Slowed down today and actually listened.</p><div class="tm-note-meta"><span class="tm-chip">Peaceful</span><span class="tm-chip">trust</span><span class="tm-chip">rest</span></div></div>
+                <div class="tm-card tm-note" style="--i:2"><b>Quick thought</b><p>Ask Sarah how her week went.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Notes</div>
+          <h3 tabindex="-1">Everything you've written, in one place</h3>
+          <p>Verse notes, longer journal entries, and quick random thoughts all live here.</p>
+          <ul class="tour-tips">
+            <li>Add a mood and tags to journal entries, then filter by tag later.</li>
+            <li>Search your verse notes anytime.</li>
+          </ul>
+          <button class="tour-go" data-tab="notes">Open Notes</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-pray">
+              <div class="tm-card tm-prayer">
+                <div class="tm-prayer-top"><b>Wisdom for a big decision</b><span class="tm-status"><span class="s1">Active</span><span class="s2">Ongoing</span><span class="s3">Answered</span></span></div>
+                <div class="tm-line w70"></div>
+                <span class="tm-prayed"><span class="p0">Prayed today?</span><span class="p1">&#10003; Prayed today</span></span>
+              </div>
+              <div class="tm-card tm-praise"><span class="tm-label">Praise Wall</span>God made the next step clear.</div>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Pray</div>
+          <h3 tabindex="-1">Keep track of your prayers</h3>
+          <p>Add a request, then tap <strong>Prayed today?</strong> each time you pray for it.</p>
+          <ul class="tour-tips">
+            <li>Tap the status pill to move a prayer between Active, Ongoing, and Answered.</li>
+            <li>When it's answered, write down how. Answered prayers show up on the Praise Wall.</li>
+          </ul>
+          <button class="tour-go" data-tab="pray">Open Pray</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-reflect">
+              <div class="tm-seg"><span style="--i:0">Daily</span><span style="--i:1">Weekly</span><span style="--i:2">Monthly</span></div>
+              <div class="tm-swap">
+                <div class="tm-card tm-prompt" style="--i:0">What did today's reading show you about who God is?</div>
+                <div class="tm-card tm-prompt" style="--i:1">Where did you notice God at work this week?</div>
+                <div class="tm-card tm-prompt" style="--i:2">What verse kept coming back to you this month?</div>
+              </div>
+              <span class="tm-jbtn">Journal this</span>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Reflect</div>
+          <h3 tabindex="-1">Sit with what you've read</h3>
+          <p>Daily, weekly, and monthly prompts help you go deeper. You can also look back on what you read by week, month, or year.</p>
+          <ul class="tour-tips">
+            <li>Tap <strong>Journal this</strong> to answer a prompt in your journal.</li>
+            <li>Turn on AI prompts in Settings to shape them around your recent reading.</li>
+          </ul>
+          <button class="tour-go" data-tab="reflect">Open Reflect</button>
+        </section>
+
+        <section class="tour-slide">
+          <div class="tour-stage" aria-hidden="true">
+            <div class="tm-sync">
+              <svg class="tm-cloud" viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M18 34h30a10 10 0 0 0 1-20 14 14 0 0 0-27-3A11 11 0 0 0 18 34z"/></svg>
+              <div class="tm-phone"><div class="tm-line w85"></div><div class="tm-line w60"></div><span class="tm-entry">Journal</span></div>
+              <div class="tm-laptop"><div class="tm-screen"><div class="tm-line w85"></div><div class="tm-line w50"></div><span class="tm-entry">Journal</span></div><div class="tm-base"></div></div>
+              <span class="tm-entry tm-fly">Journal</span>
+            </div>
+          </div>
+          <div class="tour-eyebrow">Your account</div>
+          <h3 tabindex="-1">Take it with you</h3>
+          <p>Everything saves on this device. Sign in with your email and your reading, notes, journal, prayers, and plans show up on any phone or computer you sign in on.</p>
+          <ul class="tour-tips">
+            <li>Want this tour again? Tap <strong>?</strong> at the top, or find it in your profile and in Settings.</li>
+          </ul>
+          <div class="tour-final">
+            <button class="btn btn-outline btn-sm" id="tourSignIn">Sign in to sync</button>
+            <button class="tour-go" id="tourGuide">Read the full written guide</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    <div class="tour-nav">
+      <button class="btn btn-muted" id="tourBack">Back</button>
+      <button class="btn" id="tourNext">Next</button>
+    </div>
+    <div class="tour-sr" id="tourLive" aria-live="polite"></div>
   </div>
 </div>
 
@@ -8881,13 +9341,103 @@ function openHelpOverlay() {
 (function setupHelp() {
   const overlay = document.getElementById('helpOverlay');
   const close = () => overlay.classList.remove('open');
-  document.getElementById('helpBtn').addEventListener('click', openHelpOverlay);
+  document.getElementById('helpBtn').addEventListener('click', openTour);
   document.getElementById('helpClose').addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-  document.getElementById('settingsHowTo').addEventListener('click', () => {
-    document.getElementById('settingsOverlay').classList.remove('open');
-    openHelpOverlay();
+  document.getElementById('settingsHowTo').addEventListener('click', openTour);
+  document.getElementById('accountTour').addEventListener('click', openTour);
+})();
+
+// ═══════════════════════════════════════════════
+// ANIMATED APP TOUR
+// Opens for new users after Begin, and from ?, Profile and Settings.
+// ═══════════════════════════════════════════════
+let tourIndex = 0;
+let tourReturnFocus = null;
+function tourSlides() { return Array.from(document.querySelectorAll('#tourTrack .tour-slide')); }
+
+function tourGo(i) {
+  const slides = tourSlides();
+  tourIndex = Math.max(0, Math.min(slides.length - 1, i));
+  document.getElementById('tourTrack').style.transform = 'translateX(' + (-100 * tourIndex) + '%)';
+  // Only the step on screen is "active", so only its animation runs
+  slides.forEach((s, n) => {
+    const on = n === tourIndex;
+    s.classList.toggle('active', on);
+    s.setAttribute('aria-hidden', on ? 'false' : 'true');
+    s.inert = !on;
   });
+  Array.from(document.getElementById('tourProgress').children).forEach((bar, n) => {
+    bar.classList.toggle('done', n < tourIndex);
+    bar.classList.toggle('on', n === tourIndex);
+  });
+  const last = tourIndex === slides.length - 1;
+  document.getElementById('tourBack').style.visibility = tourIndex === 0 ? 'hidden' : '';
+  document.getElementById('tourNext').textContent = last ? 'Start reading' : 'Next';
+  document.getElementById('tourSkip').style.visibility = last ? 'hidden' : '';
+  document.getElementById('tourSignIn').style.display = cloudUser ? 'none' : '';
+  document.getElementById('tourLive').textContent =
+    'Step ' + (tourIndex + 1) + ' of ' + slides.length + ': ' + slides[tourIndex].querySelector('h3').textContent;
+}
+
+function openTour() {
+  ['helpOverlay', 'settingsOverlay', 'accountOverlay'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  });
+  tourReturnFocus = document.activeElement;
+  document.getElementById('tourOverlay').classList.add('open');
+  tourGo(0);
+  setTimeout(() => { try { document.getElementById('tourNext').focus(); } catch (e) {} }, 50);
+}
+
+function closeTour() {
+  document.getElementById('tourOverlay').classList.remove('open');
+  tourSlides().forEach(s => s.classList.remove('active'));   // stops the animations
+  if (tourReturnFocus && document.body.contains(tourReturnFocus)) { try { tourReturnFocus.focus(); } catch (e) {} }
+}
+
+(function setupTour() {
+  const overlay = document.getElementById('tourOverlay');
+  const progress = document.getElementById('tourProgress');
+  tourSlides().forEach(() => progress.appendChild(document.createElement('span')));
+  // Reading calendar squares for the Track step
+  const heat = document.getElementById('tmHeat');
+  const levels = [0, 2, 3, 1, 3, 2, 0, 1, 3, 3, 2, 0, 2, 3, 1, 2, 3];
+  for (let i = 0; i < 35; i++) {
+    const cell = document.createElement('i');
+    cell.className = 'l' + levels[i % levels.length];
+    cell.style.setProperty('--i', i);
+    heat.appendChild(cell);
+  }
+  document.getElementById('tourNext').addEventListener('click', () => {
+    if (tourIndex >= tourSlides().length - 1) closeTour();
+    else tourGo(tourIndex + 1);
+  });
+  document.getElementById('tourBack').addEventListener('click', () => tourGo(tourIndex - 1));
+  document.getElementById('tourSkip').addEventListener('click', closeTour);
+  overlay.querySelectorAll('.tour-go[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+    closeTour();
+    switchTab(btn.dataset.tab);
+  }));
+  document.getElementById('tourSignIn').addEventListener('click', () => { closeTour(); openAccountOverlay(); });
+  document.getElementById('tourGuide').addEventListener('click', () => { closeTour(); openHelpOverlay(); });
+  document.addEventListener('keydown', (e) => {
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') tourGo(tourIndex + 1);
+    else if (e.key === 'ArrowLeft') tourGo(tourIndex - 1);
+    else if (e.key === 'Escape') closeTour();
+  });
+  // Swipe left and right on phones
+  let startX = null, startY = 0;
+  overlay.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  overlay.addEventListener('touchend', (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) tourGo(tourIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 })();
 
 // ═══════════════════════════════════════════════
@@ -8901,7 +9451,7 @@ function openHelpOverlay() {
       document.getElementById('welcomeScreen').style.display = 'none';
       renderTab('home');
       // First visit: walk them through how the app works
-      openHelpOverlay();
+      openTour();
     });
   }
 })();
