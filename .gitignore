@@ -22,4 +22,4 @@ ios/DerivedData/
 Thumbs.db
 
 # Local safety copies made before deploys
-*.backup-before-sync.*
+*.backup-before-*

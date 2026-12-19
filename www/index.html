@@ -3083,8 +3083,30 @@ var SYNC_SKIP = /^(bibleapi_|has_visited$|acct_dismissed_for$|share_nudge_snooze
 var syncPushTimer = null;
 var syncApplying = false;   // true while writing pulled data, so it isn't echoed back
 var syncRunning = null;     // the in-flight sync, so two never overlap
+var syncPushing = null;     // the in-flight push, so two never overlap
+var syncPushQueued = false; // another push was asked for while one was running
 
 function syncDirtyKey() { return 'sync_dirty_' + (cloudUser ? cloudUser.id : ''); }
+
+// The "base" of a key is the version this device and the cloud last agreed on.
+// Comparing both sides against it tells us what each side added, edited or deleted,
+// so two devices editing at once get combined instead of one overwriting the other.
+function syncBaseName(uid, k) { return 'sync_base_' + uid + ':' + k; }
+function syncBaseGet(uid, k) { const b = metaGet(syncBaseName(uid, k), null); return b ? b.v : undefined; }
+function syncBaseSet(uid, k, v) { metaSet(syncBaseName(uid, k), { v: v }); }
+function syncBaseClear(uid) {
+  const prefix = 'bt_meta_' + syncBaseName(uid, '');
+  Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+}
+
+// Redraw after synced changes arrive, but never under someone who is typing.
+// The new data is already saved and shows on the next redraw.
+function syncRefreshView() {
+  try { applyTheme(lsGet('theme', 'light') === 'light'); applyReadingFont(lsGet('reading_font', 'lora')); } catch (e) {}
+  const el = document.activeElement;
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+  try { renderTab(activeTab); } catch (e) {}
+}
 
 function cloudQueuePush(key) {
   if (syncApplying || !cloudUser || !window.mmwSupabase || SYNC_SKIP.test(key)) return;
@@ -3095,21 +3117,80 @@ function cloudQueuePush(key) {
   syncPushTimer = setTimeout(cloudPushDirty, 1500);
 }
 
-async function cloudPushDirty() {
-  if (!cloudUser || !window.mmwSupabase) return;
-  const uid = cloudUser.id;
-  const dk = syncDirtyKey();
+function cloudPushDirty() {
+  if (!cloudUser || !window.mmwSupabase) return Promise.resolve(false);
+  if (syncPushing) { syncPushQueued = true; return syncPushing; }
+  syncPushing = (async () => {
+    let changed = false;
+    try {
+      do {
+        syncPushQueued = false;
+        if (await syncPushOnce(cloudUser.id)) changed = true;
+      } while (syncPushQueued && cloudUser);
+    } catch (e) {
+      console.warn('Sync push error:', e);
+    } finally {
+      syncPushing = null;
+    }
+    if (changed) syncRefreshView();
+    return changed;
+  })();
+  return syncPushing;
+}
+
+// Send every changed key. Returns true if another device's changes were merged in here.
+async function syncPushOnce(uid) {
+  const dk = 'sync_dirty_' + uid;
   const dirty = metaGet(dk, {});
-  const keys = Object.keys(dirty);
-  if (!keys.length) return;
-  const now = new Date().toISOString();
-  const rows = keys.map(k => ({ user_id: uid, key: k, value: lsGet(k, null), updated_at: now }));
-  const { error } = await window.mmwSupabase.from('user_data').upsert(rows, { onConflict: 'user_id,key' });
-  if (error) { console.warn('Sync push failed, will retry:', error.message); return; }
-  // Clear only keys that weren't changed again while we were pushing
-  const after = metaGet(dk, {});
-  keys.forEach(k => { if (after[k] === dirty[k]) delete after[k]; });
-  metaSet(dk, after);
+  let changed = false;
+  for (const k of Object.keys(dirty)) {
+    let res;
+    try { res = await syncPushKey(uid, k); }
+    catch (e) { console.warn('Sync push failed, will retry:', e.message || e); return changed; }
+    if (res.changed) changed = true;
+    // Clear the key only if it wasn't changed again while we were pushing
+    const after = metaGet(dk, {});
+    if (res.done && after[k] === dirty[k]) { delete after[k]; metaSet(dk, after); }
+  }
+  return changed;
+}
+
+// Read the cloud copy, merge this device's changes into it, and save it back only if
+// no other device saved in between. If one did, merge again with its version.
+async function syncPushKey(uid, k) {
+  const db = window.mmwSupabase;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const local = lsGet(k, null);
+    const { data: rows, error } = await db.from('user_data').select('value,updated_at').eq('user_id', uid).eq('key', k);
+    if (error) throw error;
+    const row = rows && rows[0];
+    const value = row ? syncMerge3(syncBaseGet(uid, k), local, row.value) : local;
+    const now = new Date().toISOString();
+    if (!row) {
+      const { error: insErr } = await db.from('user_data').insert({ user_id: uid, key: k, value: value, updated_at: now });
+      if (insErr) { if (insErr.code === '23505') continue; throw insErr; }   // another device created it first
+    } else if (!syncSame(value, row.value)) {
+      const { data: saved, error: updErr } = await db.from('user_data')
+        .update({ value: value, updated_at: now })
+        .eq('user_id', uid).eq('key', k).eq('updated_at', row.updated_at)
+        .select('key');
+      if (updErr) throw updErr;
+      if (!saved || !saved.length) continue;   // another device saved first
+    }
+    // Bring the merged result onto this device, unless it was edited again meanwhile.
+    // In that case the base stays as it was, the key stays marked, and the next push merges again.
+    let changed = false;
+    if (syncSame(lsGet(k, null), local)) {
+      syncBaseSet(uid, k, value);
+      if (!syncSame(value, local)) {
+        syncApplying = true;
+        try { lsSet(k, value); } finally { syncApplying = false; }
+        changed = true;
+      }
+    }
+    return { done: true, changed: changed };
+  }
+  return { done: false, changed: false };   // kept losing the race; it stays marked and retries later
 }
 
 function syncItemId(item) {
@@ -3133,6 +3214,50 @@ function syncMerge(local, cloud) {
   return cloud;
 }
 
+function syncSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function syncIsObj(v) { return v != null && typeof v === 'object' && !Array.isArray(v); }
+
+// Three-way merge against the base (the last version both sides agreed on).
+// Additions from both sides are kept, deletions from either side stick,
+// and an edit beats an untouched copy. With no base, nothing is dropped.
+function syncMerge3(base, local, cloud) {
+  if (syncSame(local, cloud)) return local;
+  if (base === undefined) return syncMerge(local, cloud);
+  if (syncSame(local, base)) return cloud;
+  if (syncSame(cloud, base)) return local;
+  if (Array.isArray(local) && Array.isArray(cloud)) {
+    const b = new Map((Array.isArray(base) ? base : []).map(i => [syncItemId(i), i]));
+    const l = new Map(local.map(i => [syncItemId(i), i]));
+    const c = new Map(cloud.map(i => [syncItemId(i), i]));
+    const out = [];
+    cloud.forEach(item => {
+      const id = syncItemId(item);
+      if (l.has(id)) out.push(syncMerge3(b.get(id), l.get(id), item));
+      // Missing here: new on the other device, or edited there after being deleted here
+      else if (!b.has(id) || !syncSame(b.get(id), item)) out.push(item);
+    });
+    local.forEach(item => {
+      const id = syncItemId(item);
+      if (c.has(id)) return;
+      // Missing in the cloud: new on this device, or edited here after being deleted there
+      if (!b.has(id) || !syncSame(b.get(id), item)) out.push(item);
+    });
+    return out;
+  }
+  if (syncIsObj(local) && syncIsObj(cloud)) {
+    const b = syncIsObj(base) ? base : {};
+    const out = {};
+    new Set(Object.keys(cloud).concat(Object.keys(local))).forEach(k => {
+      const inL = k in local, inC = k in cloud, inB = k in b;
+      if (inL && inC) out[k] = syncMerge3(inB ? b[k] : undefined, local[k], cloud[k]);
+      else if (inL) { if (!inB || !syncSame(b[k], local[k])) out[k] = local[k]; }
+      else if (!inB || !syncSame(b[k], cloud[k])) out[k] = cloud[k];
+    });
+    return out;
+  }
+  return local;   // the same setting changed on both: this device's newer change wins
+}
+
 // Keys this device currently holds for the active profile
 function syncLocalKeys() {
   return Object.keys(localStorage)
@@ -3146,23 +3271,25 @@ async function cloudPull() {
   const uid = cloudUser.id;
   const { data, error } = await window.mmwSupabase.from('user_data').select('key,value').eq('user_id', uid);
   if (error) { console.warn('Sync pull failed:', error.message); return false; }
-  const dk = syncDirtyKey();
+  const dk = 'sync_dirty_' + uid;
   const dirty = metaGet(dk, {});
-  const firstSync = !metaGet('synced_' + uid, false);
   const cloudKeys = new Set();
   let changed = false;
   syncApplying = true;
   try {
     (data || []).forEach(row => {
       cloudKeys.add(row.key);
-      if (SYNC_SKIP.test(row.key) || dirty[row.key]) return;   // local unsent edits win
+      if (SYNC_SKIP.test(row.key) || dirty[row.key]) return;   // unsent edits get merged when they're pushed
       const local = lsGet(row.key, null);
-      const next = firstSync ? syncMerge(local, row.value) : row.value;
-      if (JSON.stringify(next) !== JSON.stringify(local)) { lsSet(row.key, next); changed = true; }
-      if (firstSync && JSON.stringify(next) !== JSON.stringify(row.value)) dirty[row.key] = Date.now();
+      // Also catches edits made here while signed out. On a device's first sync
+      // there is no base yet, so both sides are simply combined.
+      const next = syncMerge3(syncBaseGet(uid, row.key), local, row.value);
+      if (!syncSame(next, local)) { lsSet(row.key, next); changed = true; }
+      syncBaseSet(uid, row.key, row.value);
+      if (!syncSame(next, row.value)) dirty[row.key] = Date.now();   // this device has something the cloud doesn't
     });
-    // First time on this device: upload anything only this device has
-    if (firstSync) syncLocalKeys().forEach(k => { if (!cloudKeys.has(k)) dirty[k] = Date.now(); });
+    // Upload anything on this device that has never been synced
+    syncLocalKeys().forEach(k => { if (!cloudKeys.has(k) && syncBaseGet(uid, k) === undefined) dirty[k] = Date.now(); });
   } finally {
     syncApplying = false;
   }
@@ -3178,10 +3305,7 @@ async function cloudSyncNow() {
     try {
       const changed = await cloudPull();
       await cloudPushDirty();
-      if (changed) {
-        try { applyTheme(lsGet('theme', 'light') === 'light'); applyReadingFont(lsGet('reading_font', 'lora')); } catch (e) {}
-        try { renderTab(activeTab); } catch (e) {}
-      }
+      if (changed) syncRefreshView();
     } catch (e) {
       console.warn('Sync error:', e);
     } finally {
@@ -8741,6 +8865,7 @@ document.getElementById('clearBtn').addEventListener('click', async () => {
       await window.mmwSupabase.from('user_data').delete().eq('user_id', cloudUser.id);
       metaSet('sync_dirty_' + cloudUser.id, {});
       metaSet('synced_' + cloudUser.id, false);
+      syncBaseClear(cloudUser.id);
     } catch (e) {}
   }
   location.reload();

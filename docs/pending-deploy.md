@@ -3,7 +3,7 @@
 Changes that are done and tested on localhost but **not yet pushed to production**.
 Mary is batching these with future changes before deploying.
 
-**Nothing pending right now. Everything below is live as of 2026-12-17.**
+**Nothing pending right now. Everything below is live as of 2026-12-18.**
 
 **When ready, deploy with:**
 ```
@@ -12,6 +12,17 @@ netlify deploy --prod --dir=www --functions=netlify/functions
 (from `Personal/bible-tracker-deploy/`)
 
 ---
+
+## Deployed 2026-12-18: sync merges edits from devices open at the same time
+
+- Fixes: with the app open on two devices, a save on one could overwrite entries added on the other.
+- Each device now keeps a "base" per key (`bt_meta_sync_base_<uid>:<key>`), the version it and the cloud last agreed on. Pushes and pulls do a three-way merge against it (`syncMerge3`): adds from both sides kept, deletes stick, edits beat untouched copies. Same setting changed on both: the newer device wins.
+- Saves are compare-and-swap on `updated_at`. If another device saved in between, it merges again (up to 5 tries, then retries on the next sync).
+- Also keeps edits made while signed out, and uploads never-synced keys on any sync, not just the first.
+- The screen redraws after merged-in changes, except while someone is typing.
+- Erase also clears the bases. Service worker cache bumped to `mmw-v3`.
+- Tested with a two-device simulation of the real sync code against a fake table (simultaneous saves, deletes, signed-out edits, edits during a save). The old code lost entries in that test; the new code lost none.
+- Pre-fix copies kept locally (not in git): `index.backup-before-merge-fix.html`, `service-worker.backup-before-merge-fix.js`.
 
 ## Deployed 2026-12-17: account sync
 
